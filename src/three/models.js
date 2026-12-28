@@ -9,7 +9,8 @@ export function createRandom(seed) {
   };
 }
 
-export const linear = (color) => new THREE.Color(color).convertSRGBToLinear();
+// THREE.Color already converts hex and CSS colors into Three.js linear working space.
+export const linear = (color) => new THREE.Color(color);
 
 const sharedPaints = new Map();
 
@@ -248,7 +249,7 @@ export function drawTexture(width, height, draw) {
   canvas.height = height;
   draw(canvas.getContext("2d"), width, height);
   const texture = new THREE.CanvasTexture(canvas);
-  texture.encoding = THREE.sRGBEncoding;
+  texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }

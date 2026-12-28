@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { createStage, damp } from "./three-utils.js";
 import { createCloud, group, linear } from "./models.js";
 import { buildSolar } from "./energy/surya.js";
@@ -29,6 +30,7 @@ export async function createEnergyScene(container, getState) {
     fov: 32,
     aspect: 1.22,
     shadow: 6,
+    lighting: { sky: 0.78, sun: 2.15, sunColor: 0xfff8eb, exposure: 0.98, toneMapping: THREE.NeutralToneMapping },
     onFrame: update
   });
 

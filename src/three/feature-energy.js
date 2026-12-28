@@ -7,6 +7,7 @@ const find = (selector) => document.querySelector(selector);
 const state = { level: 0, power: 0 };
 let active = ENERGIES[0];
 let scene = null;
+let initialized = false;
 
 const list = (items) => items.map((item) => `<li>${item}</li>`).join("");
 
@@ -64,7 +65,10 @@ function selectEnergy(id) {
 }
 
 export function initEnergy() {
+  if (initialized) return;
   const tabs = find("#energy-tabs");
+  if (!tabs || !find("#energy-stage") || !find("#energy-level")) return;
+  initialized = true;
   tabs.innerHTML = ENERGIES.map(({ id, nama }) => `<button class="pill" type="button" data-id="${id}">${nama}</button>`).join("");
   find("#energy-table").innerHTML = ENERGIES.map((item) => `
     <tr data-id="${item.id}">

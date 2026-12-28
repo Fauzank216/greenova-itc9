@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { add, box, cylinder, drawTexture, glass, group, lathe, metal, paint, rod, roundedBox } from "../models.js";
 
 function signMaterial(text) {

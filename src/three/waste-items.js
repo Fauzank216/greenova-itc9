@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import {
   add, bake, box, createRandom, cylinder, drawTexture, glass, group, lathe, metal, paint, roughen, roundedBox
 } from "./models.js";

@@ -8,6 +8,7 @@ const find = (selector) => document.querySelector(selector);
 const categoryName = (id) => WASTE_CATEGORIES.find((item) => item.id === id).nama;
 let game = null;
 let scene = null;
+let initialized = false;
 
 function setButtons(disabled) {
   document.querySelectorAll("#game-choices button").forEach((button) => { button.disabled = disabled; });
@@ -84,6 +85,8 @@ function startGame() {
 }
 
 export function initGame() {
+  if (initialized || !find("#game-stage") || !find("#game-result")) return;
+  initialized = true;
   find("#game-choices").innerHTML = WASTE_CATEGORIES.map(({ id, nama }) => `
     <button class="choice" type="button" data-kind="${id}"><span class="dot" aria-hidden="true"></span>${nama}</button>
   `).join("");

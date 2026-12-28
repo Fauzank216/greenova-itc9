@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 // File ini adalah file yang berisi pengaturan kamera pada asset 3D
 import { createStage, damp } from "./three-utils.js";
 import {

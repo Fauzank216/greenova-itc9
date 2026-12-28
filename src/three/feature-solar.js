@@ -14,6 +14,7 @@ const LIMITS = {
 
 const find = (selector) => document.querySelector(selector);
 const state = { installed: 0, maximum: 1, coverage: 0, sunLevel: 0.5 };
+let initialized = false;
 
 export function calculateSolar({ need, roof, hours, price }) {
   const perPanel = (PANEL_WATT / 1000) * hours * DAYS * EFFICIENCY;
@@ -70,6 +71,8 @@ export function setElectricityNeed(value) {
 }
 
 export function initSolar() {
+  if (initialized || !find("#solar-form") || !find("#solar-stage")) return;
+  initialized = true;
   document.querySelectorAll("#solar-form input, #solar-form select").forEach((field) => field.addEventListener("input", updateSolar));
   find("#solar-form").addEventListener("submit", (event) => event.preventDefault());
   updateSolar();

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import {
   add, animateSway, bake, box, createGlow, createHouse, createRandom, createSolarPanel, crownsOf, cylinder, group,
   linear, metal, paint, pipe, rod, roundedBox, solarMaterial

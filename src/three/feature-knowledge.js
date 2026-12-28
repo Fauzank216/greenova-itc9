@@ -5,6 +5,7 @@ const CATEGORIES = ["Semua", ...new Set(ARTICLES.map(({ kategori }) => kategori)
 const filter = { text: "", category: "Semua" };
 let results = ARTICLES;
 let opened = null;
+let initialized = false;
 
 const normalize = (text) => text.toLowerCase().trim();
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -57,6 +58,7 @@ function nextArticle() {
 function openArticle(id) {
   const dialog = find("#reader");
   opened = ARTICLES.find((article) => article.id === id);
+  if (!opened) return;
   find("#reader-meta").textContent = `${opened.kategori}, ${opened.waktuBaca} menit baca`;
   find("#reader-title").textContent = opened.judul;
   find("#reader-body").innerHTML = opened.isi.map((paragraph) => `<p>${highlight(paragraph)}</p>`).join("") + (opened.sumber ? `<p class="note">Sumber data: ${opened.sumber}</p>` : "");
@@ -71,6 +73,8 @@ function openArticle(id) {
 }
 
 export function initKnowledge() {
+  if (initialized || !find("#article-search") || !find("#reader")) return;
+  initialized = true;
   const dialog = find("#reader");
   find("#article-filter").innerHTML = CATEGORIES.map((name) => `<button class="pill" type="button" data-category="${name}">${name}</button>`).join("");
 
@@ -86,8 +90,6 @@ export function initKnowledge() {
     if (row) openArticle(row.dataset.id);
   });
   find("#article-reset").addEventListener("click", resetSearch);
-  find("#reader-next").addEventListener("click", () => openArticle(nextArticle().id));
-  find("#reader-close").addEventListener("click", () => dialog.close());
   find("#reader-tags").addEventListener("click", (event) => {
     const { tag } = event.target.dataset;
     if (!tag) return;
@@ -95,6 +97,21 @@ export function initKnowledge() {
     filter.category = "Semua";
     setSearch(tag);
   });
-  dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
+  dialog.addEventListener("click", (event) => {
+    if (event.target.closest("#reader-close")) {
+      event.preventDefault();
+      dialog.close();
+      return;
+    }
+
+    if (event.target.closest("#reader-next")) {
+      event.preventDefault();
+      const article = nextArticle();
+      if (article) openArticle(article.id);
+      return;
+    }
+
+    if (event.target === dialog) dialog.close();
+  });
   renderList();
 }

@@ -59,13 +59,20 @@ export function disposeObject(object) {
 }
 
 export function createStage(container, options) {
-  const { label, position, target = [0, 0, 0], fov = 32, aspect = 1.2, shadow = 8, canRotate = true, onFrame } = options;
+  const { label, position, target = [0, 0, 0], fov = 32, aspect = 1.2, shadow = 8, canRotate = true, onFrame, lighting = {} } = options;
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, qualityLevels[quality].ratio));
   renderer.debug.checkShaderErrors = false;
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = lighting.toneMapping ?? THREE.ACESFilmicToneMapping;
+  const lightSettings = {
+    sky: lighting.sky ?? 0.55,
+    sun: lighting.sun ?? 2.1,
+    sunColor: lighting.sunColor ?? 0xfff0d2,
+    exposure: lighting.exposure ?? 0.8
+  };
+  renderer.toneMappingExposure = lightSettings.exposure;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = isTouch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 
@@ -85,8 +92,8 @@ export function createStage(container, options) {
   const offset = new THREE.Vector3(...position).sub(lookAt);
   const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 200);
 
-  const sky = new THREE.HemisphereLight(0xe3f4ff, 0x6f8a5c, 0.55);
-  const sun = new THREE.DirectionalLight(0xfff0d2, 2.1);
+  const sky = new THREE.HemisphereLight(0xe3f4ff, 0x6f8a5c, lightSettings.sky);
+  const sun = new THREE.DirectionalLight(lightSettings.sunColor, lightSettings.sun);
   sun.position.set(6, 10, 7);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(isTouch ? 1024 : 2048);
@@ -96,7 +103,7 @@ export function createStage(container, options) {
   Object.assign(sun.shadow.camera, { left: -shadow, right: shadow, top: shadow, bottom: -shadow, near: 0.5, far: 50 });
   scene.add(sky, sun, sun.target);
 
-  const stage = { container, canvas, renderer, scene, root, camera, sky, sun, lookAt, offset, time: 0 };
+  const stage = { container, canvas, renderer, scene, root, camera, sky, sun, lookAt, offset, lightSettings, time: 0 };
   const pins = [];
   const drag = { active: false, moved: 0, x: 0, y: 0 };
   const view = { yaw: 0, speed: 0, pitch: 0, targetPitch: 0 };
@@ -245,10 +252,10 @@ export function createStage(container, options) {
   function applyNight(delta) {
     if (stage.manualLight) return;
     nightAmount = damp(nightAmount, isDark() ? 1 : 0, 4, delta);
-    sun.intensity = 1.95 - nightAmount * 1.2;
+    sun.intensity = stage.lightSettings.sun - nightAmount * 1.2;
     sun.color.setRGB(1 - nightAmount * 0.32, 0.9 - nightAmount * 0.1, 0.72 + nightAmount * 0.28);
-    sky.intensity = 0.4 - nightAmount * 0.12;
-    renderer.toneMappingExposure = 0.8 - nightAmount * 0.2;
+    sky.intensity = stage.lightSettings.sky - nightAmount * 0.12;
+    renderer.toneMappingExposure = stage.lightSettings.exposure - nightAmount * 0.2;
   }
 
   function warmUp() {

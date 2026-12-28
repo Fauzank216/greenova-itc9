@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -35,18 +35,119 @@ function Environment() {
   return null
 }
 
-function CameraRig({ position, target, aspect }) {
-  const { camera, size } = useThree()
+function SkyAsset({ file, scale = 1 }) {
+  const { scene } = useGLTF(asset(file))
+  const model = useMemo(() => scene.clone(true), [scene])
   useLayoutEffect(() => {
+    model.traverse((node) => {
+      if (!node.isMesh) return
+      node.castShadow = false
+      node.receiveShadow = false
+    })
+  }, [model])
+  return <primitive object={model} scale={scale} dispose={null} />
+}
+
+function Clouds() {
+  const refs = useRef([])
+  const layout = useMemo(() => [
+    { file: 'awan-1.glb', x: -4.2, y: 4.4, z: -5.5, scale: 1.65, speed: 0.16, phase: 0 },
+    { file: 'awan-2.glb', x: 0.4, y: 5.15, z: -7, scale: 1.45, speed: 0.11, phase: 2.1 },
+    { file: 'awan-3.glb', x: 4.2, y: 4.45, z: -5.8, scale: 1.7, speed: 0.14, phase: 4.2 },
+  ], [])
+  useFrame(({ clock }) => {
+    refs.current.forEach((cloud, index) => {
+      if (!cloud) return
+      const item = layout[index]
+      cloud.position.x = item.x + Math.sin(clock.elapsedTime * item.speed + item.phase) * 0.65
+      cloud.position.y = item.y + Math.sin(clock.elapsedTime * 0.3 + item.phase) * 0.08
+    })
+  })
+  return <>
+    {layout.map((item, index) => (
+      <group key={item.file} ref={(node) => { refs.current[index] = node }} position={[item.x, item.y, item.z]}>
+        <SkyAsset file={item.file} scale={item.scale} />
+      </group>
+    ))}
+  </>
+}
+
+function TimeOfDay({ hour, directionalRef, hemisphereRef }) {
+  const sunRef = useRef()
+  const moonRef = useRef()
+  const moonLightRef = useRef()
+  const sunColor = useMemo(() => new THREE.Color(), [])
+  const { gl } = useThree()
+  useFrame(() => {
+    if (!Number.isFinite(hour)) return
+    const solarAngle = ((hour - 6) / 12) * Math.PI
+    const altitude = Math.sin(solarAngle)
+    const daylight = THREE.MathUtils.smoothstep(altitude, -0.12, 0.3)
+    const twilight = THREE.MathUtils.smoothstep(altitude, -0.25, 0.08) * (1 - THREE.MathUtils.smoothstep(altitude, 0.12, 0.5))
+    const night = 1 - daylight
+    const x = -Math.cos(solarAngle) * 8
+    const y = altitude * 3.4 + 1.8
+    directionalRef.current.position.set(x, Math.max(y, 1.5), 5.5)
+    sunColor.set('#fff4d8').lerp(new THREE.Color('#ff9a5d'), twilight * 0.85).lerp(new THREE.Color('#91a9ff'), night * 0.7)
+    directionalRef.current.color.copy(sunColor)
+    directionalRef.current.intensity = 0.08 + daylight * 1.7 + twilight * 0.18
+    hemisphereRef.current.intensity = 0.08 + daylight * 0.72
+    gl.toneMappingExposure = 0.34 + daylight * 0.46 + twilight * 0.12
+    sunRef.current.position.set(x * 0.78, y, -5)
+    sunRef.current.visible = altitude > -0.22
+    const moonAngle = solarAngle + Math.PI
+    const moonAltitude = Math.sin(moonAngle)
+    moonRef.current.position.set(-Math.cos(moonAngle) * 6.2, moonAltitude * 3.2 + 1.8, -5.5)
+    moonRef.current.visible = moonAltitude > -0.18
+    moonLightRef.current.intensity = night * 0.34
+  })
+  return <>
+    <group ref={sunRef}>
+      <SkyAsset file="matahari.glb" scale={0.68} />
+    </group>
+    <group ref={moonRef}>
+      <SkyAsset file="bulan.glb" scale={0.58} />
+    </group>
+    <pointLight ref={moonLightRef} color="#b5c8ff" position={[0, 7, -5]} distance={22} />
+  </>
+}
+
+function CameraRig({ position, target, aspect, focus, drag, float }) {
+  const { camera, size } = useThree()
+  const lookTarget = useRef(new THREE.Vector3(...target))
+  const home = useMemo(() => {
     const zoom = Math.max(1, aspect / (size.width / size.height))
     const center = new THREE.Vector3(...target)
-    camera.position.set(...position).sub(center).multiplyScalar(zoom).add(center)
-    camera.lookAt(center)
-  }, [camera, size, position, target, aspect])
+    const cameraPosition = new THREE.Vector3(...position).sub(center).multiplyScalar(zoom).add(center)
+    return { center, cameraPosition }
+  }, [aspect, position, size, target])
+
+  useLayoutEffect(() => {
+    camera.position.copy(home.cameraPosition)
+    lookTarget.current.copy(home.center)
+    camera.lookAt(home.center)
+  }, [camera, home])
+
+  useFrame(({ clock }, delta) => {
+    let desiredTarget = home.center
+    let desiredPosition = home.cameraPosition
+    if (focus) {
+      desiredTarget = new THREE.Vector3(...focus)
+      const yaw = drag.current.yaw + Math.sin(clock.elapsedTime * 0.22) * 0.12
+      desiredTarget.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
+      if (float) desiredTarget.y += Math.sin(clock.elapsedTime * 0.55) * 0.07
+      const direction = home.cameraPosition.clone().sub(home.center).normalize()
+      desiredPosition = desiredTarget.clone().addScaledVector(direction, Math.min(home.cameraPosition.distanceTo(home.center) * 0.58, 11.5))
+    }
+    const easing = 1 - Math.exp(-delta * 4.2)
+    camera.position.lerp(desiredPosition, easing)
+    lookTarget.current.lerp(desiredTarget, easing)
+    camera.lookAt(lookTarget.current)
+  })
   return null
 }
 
-function Turntable({ drag, rotate, float, maxYaw = Infinity, children }) {
+function Turntable({ drag, rotate, float, maxYaw = Infinity, hour, children }) {
   const ref = useRef()
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
@@ -55,20 +156,62 @@ function Turntable({ drag, rotate, float, maxYaw = Infinity, children }) {
     drag.current.yaw = THREE.MathUtils.clamp(drag.current.yaw, -maxYaw, maxYaw)
     ref.current.rotation.y = drag.current.yaw + Math.sin(t * 0.22) * 0.12
   })
-  return <group ref={ref}>{children}</group>
+  const solarAltitude = Number.isFinite(hour) ? Math.sin(((hour - 6) / 12) * Math.PI) : -1
+  const houseGlow = 1 - THREE.MathUtils.smoothstep(solarAltitude, -0.12, 0.3)
+  return <group ref={ref}>
+    {Number.isFinite(hour) && <>
+      <pointLight color="#ffd18a" position={[2.25, 2.05, -0.75]} intensity={houseGlow * 2.4} distance={4.2} decay={2} />
+      <pointLight color="#ffd18a" position={[1.22, 1.05, 1.85]} intensity={houseGlow * 1.6} distance={3.2} decay={2} />
+      <pointLight color="#ffd18a" position={[2.3, 1.05, 3]} intensity={houseGlow * 1.6} distance={3.2} decay={2} />
+    </>}
+    {children}
+  </group>
 }
 
-export function Model({ file, ...props }) {
+export function Model({ file, hour, ...props }) {
   const { scene, animations } = useGLTF(asset(file))
+  const windowMaterials = useRef([])
+  const lampMaterials = useRef([])
   const { actions } = useAnimations(animations, scene)
   useLayoutEffect(() => {
+    const replaced = []
     scene.traverse((node) => {
       if (!node.isMesh) return
       const solid = !node.material.transparent && !node.material.isMeshBasicMaterial
       node.castShadow = solid
       node.receiveShadow = solid
+      if (file === '01-pulau-energi.glb' && (/^Window_mesh_(01|09|17|25)$/.test(node.name) || /^Lamp_mesh_(04|08)$/.test(node.name))) {
+        const isLampBulb = /^Lamp_mesh_(04|08)$/.test(node.name)
+        const original = node.material
+        const glowing = original.clone()
+        glowing.emissive.set(isLampBulb ? '#ffd18a' : '#ffad48')
+        glowing.emissiveIntensity = 0
+        node.material = glowing
+        replaced.push({ node, original, glowing })
+        ;(isLampBulb ? lampMaterials.current : windowMaterials.current).push(glowing)
+      }
     })
-  }, [scene])
+    return () => {
+      replaced.forEach(({ node, original, glowing }) => {
+        node.material = original
+        glowing.dispose()
+      })
+      windowMaterials.current = []
+      lampMaterials.current = []
+    }
+  }, [file, scene])
+  useFrame(() => {
+    if (file !== '01-pulau-energi.glb' || !Number.isFinite(hour)) return
+    const altitude = Math.sin(((hour - 6) / 12) * Math.PI)
+    const glow = 1 - THREE.MathUtils.smoothstep(altitude, -0.12, 0.3)
+    windowMaterials.current.forEach((material) => {
+      material.emissiveIntensity = glow * 2.8
+      material.color.set('#86b8c4').lerp(new THREE.Color('#ffd18a'), glow * 0.68)
+    })
+    lampMaterials.current.forEach((material) => {
+      material.emissiveIntensity = glow * 4.2
+    })
+  })
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!still) Object.values(actions).forEach((action) => action.play())
@@ -78,9 +221,11 @@ export function Model({ file, ...props }) {
 
 export default function Stage3D({
   label, position, target, fov, aspect, shadow, maxYaw, float, rotate = true,
-  sunPosition = [6, 10, 7], sunIntensity = 1.95, skyIntensity = 0.4, children,
+  sunPosition = [6, 10, 7], sunIntensity = 1.95, skyIntensity = 0.4, hour, focus, children,
 }) {
   const box = useRef()
+  const directionalRef = useRef()
+  const hemisphereRef = useRef()
   const drag = useRef({ yaw: 0, x: null })
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
@@ -109,16 +254,18 @@ export default function Stage3D({
       {mounted && (
         <Canvas shadows="percentage" dpr={[1, 2]} frameloop={visible ? 'always' : 'never'}
           camera={{ position, fov }} gl={{ alpha: true, toneMappingExposure: 0.8 }}>
-          <CameraRig position={position} target={target} aspect={aspect} />
+          <CameraRig position={position} target={target} aspect={aspect} focus={focus} drag={drag} float={float} />
           <Environment />
           {/* dikali PI agar setara dengan skala cahaya three.js lama di referensi */}
-          <hemisphereLight args={['#e3f4ff', '#6f8a5c', skyIntensity * Math.PI]} />
-          <directionalLight color={[1, 0.9, 0.72]} position={sunPosition} intensity={sunIntensity * Math.PI}
+          <hemisphereLight ref={hemisphereRef} args={['#e3f4ff', '#6f8a5c', skyIntensity * Math.PI]} />
+          <directionalLight ref={directionalRef} color={[1, 0.9, 0.72]} position={sunPosition} intensity={sunIntensity * Math.PI}
             castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.025}>
             <orthographicCamera attach="shadow-camera" args={[-shadow, shadow, shadow, -shadow, 0.5, 50]} />
           </directionalLight>
           <Suspense fallback={null}>
-            <Turntable drag={drag} rotate={rotate} float={float} maxYaw={maxYaw}>{children}</Turntable>
+            {Number.isFinite(hour) && <TimeOfDay hour={hour} directionalRef={directionalRef} hemisphereRef={hemisphereRef} />}
+            <Clouds />
+            <Turntable drag={drag} rotate={rotate} float={float} maxYaw={maxYaw} hour={hour}>{children}</Turntable>
           </Suspense>
         </Canvas>
       )}

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { createPowerLines } from "./energy/grid.js";
 import { createStage, damp } from "./three-utils.js";
 import {
@@ -273,7 +274,7 @@ function createTelevision(root) {
   canvas.height = 288;
   const context = canvas.getContext("2d");
   const texture = new THREE.CanvasTexture(canvas);
-  texture.encoding = THREE.sRGBEncoding;
+  texture.colorSpace = THREE.SRGBColorSpace;
   const screenMaterial = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
   const screen = add(set, new THREE.PlaneGeometry(1.35, 0.76), screenMaterial, [0, 1.105, 0.047]);
   screen.castShadow = false;
@@ -495,6 +496,27 @@ function createWiring(root) {
   });
 }
 
+function getWibHour() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date())
+  const hour = Number(parts.find((part) => part.type === 'hour').value)
+  const minute = Number(parts.find((part) => part.type === 'minute').value)
+  return hour + minute / 60
+}
+
+function setRoomSky(container, hour) {
+  let colors
+  if (hour < 5.5 || hour >= 19) colors = ['#10243c', '#263b56']
+  else if (hour < 7) colors = ['#f29a74', '#f9d6a2']
+  else if (hour < 16.5) colors = ['#a9dcf0', '#e8f4df']
+  else colors = ['#f28b61', '#f6c590']
+  container.style.setProperty('--sky-top', colors[0])
+  container.style.setProperty('--sky-bot', colors[1])
+}
+
+const isEveningOrNight = (hour) => hour >= 17 || hour < 5.5
+
 export async function createRoomScene(container, getActive, onToggle) {
   const stage = createStage(container, {
     label: "Ruangan rumah 3D. Klik lampu, kipas, televisi, kulkas, atau mesin cuci untuk menyalakan dan mematikannya.",
@@ -505,7 +527,12 @@ export async function createRoomScene(container, getActive, onToggle) {
     shadow: 5,
     onFrame: update
   });
-  const { root, sun } = stage;
+  const { root, sun, sky, renderer } = stage;
+  const baseSunIntensity = sun.intensity;
+  let roomHour = getWibHour();
+  let clockElapsed = 0;
+  let nightAmount = isEveningOrNight(roomHour) ? 1 : 0;
+  setRoomSky(container, roomHour);
   await stage.breathe();
   const curtains = createShell(root);
   await stage.breathe();
@@ -531,13 +558,23 @@ export async function createRoomScene(container, getActive, onToggle) {
   stage.onHover = (node) => { hovered = node ? node.userData.id : null; };
 
   function update(delta, time, realDelta) {
-    sun.intensity *= 0.62;
+    clockElapsed += realDelta;
+    if (clockElapsed >= 10) {
+      roomHour = getWibHour();
+      setRoomSky(container, roomHour);
+      clockElapsed = 0;
+    }
+    nightAmount = damp(nightAmount, isEveningOrNight(roomHour) ? 1 : 0, 2.8, realDelta);
+    sun.intensity = baseSunIntensity * (1 - nightAmount * 0.62);
+    sky.intensity = stage.lightSettings.sky * (1 - nightAmount * 0.5);
+    renderer.toneMappingExposure = stage.lightSettings.exposure - nightAmount * 0.28;
     Object.entries(devices).forEach(([id, device]) => {
       const isOn = getActive(id);
       device.power = damp(device.power, isOn ? 1 : 0, 6, realDelta);
       device.lift = damp(device.lift, hovered === id ? 1.045 : 1, 12, realDelta);
       device.object.scale.setScalar(device.lift);
-      device.update(device.power, realDelta, time, isOn);
+      const scenePower = id === 'lampu' ? device.power * nightAmount : device.power;
+      device.update(scenePower, realDelta, time, isOn);
     });
     wiring.forEach(({ id, flow }) => flow(delta, devices[id].power * 0.8));
     curtains.forEach(({ curtain, base }, side) => {

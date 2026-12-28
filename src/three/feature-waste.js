@@ -1,5 +1,7 @@
 import { CLEAN_GUIDES, WASTE_CATEGORIES } from "../data/waste.js";
 
+let initialized = false;
+
 const icons = {
   organik: '<path d="M12 21c0-8 3-13 9-16-1 9-4 13-9 13M12 21c0-5-2-8-8-10 0 6 3 9 8 9"/>',
   "daur-ulang": '<path d="m8 5 2-2.6a2.4 2.4 0 0 1 4 .2L16.5 7M18.5 3.5 16.7 7.2l-4-.7M19.5 11l2 3.5a2.4 2.4 0 0 1-2 3.5H15M17 14.8 14.5 18l2.5 3.2M9 18H4.5a2.4 2.4 0 0 1-2-3.5L5 10M2 11.2l3.3-1.6L7 13.2"/>',
@@ -39,6 +41,8 @@ function renderGuides() {
 }
 
 export function initWaste() {
+  if (initialized || !document.querySelector("#waste-categories") || !document.querySelector("#clean-guides")) return;
+  initialized = true;
   renderCategories();
   renderGuides();
 }

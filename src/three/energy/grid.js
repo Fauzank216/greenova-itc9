@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { add, box, cylinder, group, lathe, linear, metal, paint, rod, roundedBox } from "../models.js";
 
 function createInsulator(parent, position, length, discs = 5, radius = 0.024) {

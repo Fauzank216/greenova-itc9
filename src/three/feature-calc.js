@@ -9,6 +9,9 @@ const MAX_WATT = 5000;
 const find = (selector) => document.querySelector(selector);
 const devices = APPLIANCES.map((item) => ({ ...item }));
 let monthly = 0;
+let initialized = false;
+let lampManualOverride = false;
+let scheduledNight = null;
 
 const energyPerDay = ({ watt, jam, aktif }) => (aktif ? (watt * jam) / 1000 : 0);
 
@@ -31,8 +34,29 @@ function updateTotals() {
   find("#calc-send").disabled = monthly === 0;
 }
 
+function isNightInWib() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date())
+  const hour = Number(parts.find((part) => part.type === 'hour').value)
+  const minute = Number(parts.find((part) => part.type === 'minute').value)
+  const time = hour + minute / 60
+  return time >= 17 || time < 5.5
+}
+
+function syncLampSchedule() {
+  const night = isNightInWib()
+  if (night === scheduledNight) return
+  scheduledNight = night
+  if (lampManualOverride) return
+  const lamp = devices.find((item) => item.id === 'lampu')
+  lamp.aktif = night
+  updateTotals()
+}
+
 function toggleDevice(id) {
   const device = devices.find((item) => item.id === id);
+  if (id === 'lampu') lampManualOverride = true;
   device.aktif = !device.aktif;
   updateTotals();
 }
@@ -63,6 +87,10 @@ function renderRows() {
 }
 
 export function initCalculator() {
+  if (initialized || !find("#calc-rows") || !find("#room-stage")) return;
+  initialized = true;
+  scheduledNight = isNightInWib();
+  devices.find((item) => item.id === 'lampu').aktif = scheduledNight;
   renderRows();
   const rows = find("#calc-rows");
   rows.addEventListener("click", (event) => {
@@ -77,6 +105,7 @@ export function initCalculator() {
   find("#solar-price").addEventListener("input", updateTotals);
   find("#calc-send").addEventListener("click", sendToSolar);
   updateTotals();
+  window.setInterval(syncLampSchedule, 30000);
 
   mountWhenNear(find("#room-stage"), (container) => createRoomScene(container, (id) => devices.find((item) => item.id === id).aktif, toggleDevice));
 }

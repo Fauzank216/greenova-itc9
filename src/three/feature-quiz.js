@@ -9,6 +9,7 @@ const MESSAGES = [
 ];
 
 const quiz = { index: 0, score: 0, answered: false };
+let initialized = false;
 const panel = () => document.querySelector("#quiz-panel");
 
 function animatePanel() {
@@ -85,6 +86,8 @@ function startQuiz() {
 }
 
 export function initQuiz() {
+  if (initialized || !panel()) return;
+  initialized = true;
   panel().addEventListener("click", (event) => {
     const option = event.target.closest(".quiz-option");
     const action = event.target.closest("[data-action]");

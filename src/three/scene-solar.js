@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { createStage, damp, isDark } from "./three-utils.js";
 import {
   add, animateSway, bake, box, createCloud, createGlow, createGrass, createHouse, createPalm, createRock, createTree, createWaterTank, crownsOf,
@@ -46,6 +47,7 @@ export async function createSolarScene(container, getState) {
     onFrame: update
   });
   const { root, scene, sun: sunLight } = stage;
+  const baseSunIntensity = sunLight.intensity;
 
   await stage.breathe();
   const lawn = add(root, cylinder(3.75, 3.62, 0.26, 72), turfMaterial(3), [0, -0.13, 0]);
@@ -223,7 +225,7 @@ export async function createSolarScene(container, getState) {
     night = damp(night, isDark() ? 1 : 0, 4, realDelta);
     disc.material.color.copy(dayColor).lerp(moonColor, night);
     halo.material.opacity = (0.35 + brightness * 0.65) * (1 - night * 0.75);
-    sunLight.intensity *= 0.78 + brightness * 0.3;
+    sunLight.intensity = baseSunIntensity * (0.78 + brightness * 0.3);
     clouds.forEach(({ cloud, x, size }, index) => {
       cloud.position.x = x + Math.sin(time * 0.12 + index * 2) * 0.7 - brightness * (index === 1 ? 1.2 : 0);
       cloud.scale.setScalar(size * (1.35 - brightness * 0.55));

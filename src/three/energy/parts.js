@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import {
   add, box, createGrass, createHouse, createPalm, createPine, createTree, cylinder, earthMaterial, group, instances, linear,
   paint, roundedBox, turfMaterial
