@@ -1,3 +1,4 @@
+import logoEco from '../assets/logo-eco.png'
 import { useEffect } from 'react'
 
 function currentWibTheme() {
@@ -96,10 +97,7 @@ export default function Navbar() {
     <header className="navbar">
       <nav className="container navbar-inner" aria-label="Navigasi utama">
         <a className="brand" href="#beranda">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path fill="#17704f" d="M27 4C13 4 5 10 5 19c0 5 3 9 8 9 10 0 14-10 14-24Z" />
-            <path fill="#f2b705" d="m18 8-7 10h5l-2 7 8-11h-5l1-6Z" />
-          </svg>
+          <img src={logoEco} alt="" aria-hidden="true" />
           GREENOVA
         </a>
         <div className="nav-links" id="menu-utama">
