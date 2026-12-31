@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { initWaste } from '../three/feature-waste.js'
 import { initGame } from '../three/feature-game.js'
+import FoodWasteSimulator from './FoodWasteSimulator.jsx'
+import FloodSimulator from './FloodSimulator.jsx'
 
 export default function LingkunganSection() {
   useEffect(() => {
@@ -9,7 +11,7 @@ export default function LingkunganSection() {
   }, [])
 
   return (
-    <section className="section" id="lingkungan" data-nav>
+    <section className="section">
       <div className="container">
         <header className="section-head reveal">
           <h2>Pilah sampah</h2>
@@ -47,6 +49,22 @@ export default function LingkunganSection() {
               <button className="button" id="game-next" type="button">Soal berikutnya</button>
             </div>
           </div>
+        </div>
+
+        <div className="block" id="kantin-tanpa-sisa">
+          <header className="section-head reveal">
+            <h2>Kantin tanpa sisa</h2>
+            <p>Atur jumlah porsi dan kebiasaan makan siswa. Lihat dampaknya pada sisa makanan, biaya, serta kompos.</p>
+          </header>
+          <FoodWasteSimulator />
+        </div>
+
+        <div className="block" id="simulator-cegah-banjir">
+          <header className="section-head reveal">
+            <h2>Cegah banjir</h2>
+            <p>Lihat pengaruh hujan, pohon, dan sampah di selokan terhadap risiko genangan.</p>
+          </header>
+          <FloodSimulator />
         </div>
 
         <dialog className="dialog result" id="game-result" aria-labelledby="game-result-title">

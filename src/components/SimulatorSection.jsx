@@ -9,7 +9,7 @@ export default function SimulatorSection() {
   }, [])
 
   return (
-    <section className="section section-alt" id="simulator" data-nav>
+    <section className="section section-alt">
       <div className="container">
         <header className="section-head reveal">
           <h2>Simulator panel surya</h2>

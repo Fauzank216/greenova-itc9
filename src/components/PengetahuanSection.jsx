@@ -9,7 +9,7 @@ export default function PengetahuanSection() {
   }, [])
 
   return (
-    <section className="section" id="pengetahuan" data-nav>
+    <section className="section">
       <div className="container">
         <header className="section-head reveal">
           <h2>Pusat pengetahuan</h2>

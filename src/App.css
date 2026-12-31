@@ -1,0 +1,9 @@
+.deferred-placeholder {
+  min-height: 70vh;
+}
+
+@media (max-width: 860px) {
+  .deferred-placeholder {
+    min-height: 78vh;
+  }
+}

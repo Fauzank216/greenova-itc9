@@ -7,7 +7,7 @@ export default function EnergiSection() {
   }, [])
 
   return (
-    <section className="section section-alt" id="energi" data-nav>
+    <section className="section section-alt">
       <div className="container">
         <header className="section-head reveal">
           <h2>Energi terbarukan</h2>

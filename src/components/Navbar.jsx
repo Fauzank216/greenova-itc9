@@ -1,4 +1,4 @@
-import logoEco from '../assets/logo-eco.png'
+import logoEco from '../assets/logo.png'
 import { useEffect } from 'react'
 
 function currentWibTheme() {

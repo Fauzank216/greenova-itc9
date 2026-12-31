@@ -1,5 +1,7 @@
-import IslandScene from './three/IslandScene'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+
+const IslandScene = lazy(() => import('./three/IslandScene.jsx'))
+const WeatherWidget = lazy(() => import('./WeatherWidget.jsx'))
 
 function wibHour() {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())
@@ -60,10 +62,15 @@ export default function HeroSection() {
             <a className="button button-sun" href="#energi">Jelajahi Energi</a>
             <a className="button button-hero" href="#simulator">Coba Simulator</a>
           </div>
+          <Suspense fallback={<div className="weather-card weather-loading" aria-hidden="true" />}>
+            <WeatherWidget />
+          </Suspense>
         </div>
         <div className="hero-view">
           <div className="stage" id="hero-stage" style={{ '--sky-top': skyTop, '--sky-bot': skyBottom }}>
-            <IslandScene pins={pins} active={active} onPick={setActive} hour={hour} />
+            <Suspense fallback={<p className="stage-message">Memuat model pulau 3D...</p>}>
+              <IslandScene pins={pins} active={active} onPick={setActive} hour={hour} />
+            </Suspense>
             {active && (
               <div className="stage-popup" role="status">
                 <h3>{active.title}</h3>
