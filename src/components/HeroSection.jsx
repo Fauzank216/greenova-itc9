@@ -56,7 +56,7 @@ export default function HeroSection({ weatherCode }) {
       <div className="hero">
         <div className="hero-text">
           <h1>Coba dulu, lalu pahami bumimu.</h1>
-          <p>Putar turbin, pilah sampah, dan hitung listrik rumahmu lewat alat peraga 3D.</p>
+          <p>Pelajari Lingkungan dan Energi Terbarukan Lewat Alat Peraga 3D.</p>
           <div className="hero-actions">
             <a className="button button-sun" href="#energi">Jelajahi Energi</a>
             <a className="button button-hero" href="#simulator">Coba Simulator</a>
