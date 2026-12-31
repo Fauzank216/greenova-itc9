@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx'
 import HeroSection from './components/HeroSection.jsx'
 import './App.css'
 
+const LiveInfoBar = lazy(() => import('./components/LiveInfoBar.jsx'))
 const EnergiSection = lazy(() => import('./components/EnergiSection.jsx'))
 const LingkunganSection = lazy(() => import('./components/LingkunganSection.jsx'))
 const SimulatorSection = lazy(() => import('./components/SimulatorSection.jsx'))
@@ -102,12 +103,16 @@ function useScrollAnimations() {
 
 function App() {
   useScrollAnimations()
+  const [weather, setWeather] = useState(null)
 
   return (
     <>
       <Navbar />
+      <Suspense fallback={<div className="live-info-loading" aria-hidden="true" />}>
+        <LiveInfoBar onWeather={setWeather} />
+      </Suspense>
       <main id="utama">
-        <HeroSection />
+        <HeroSection weatherCode={weather?.weather_code} />
         <DeferredSection id="energi" Component={EnergiSection} />
         <DeferredSection id="lingkungan" Component={LingkunganSection} />
         <DeferredSection id="simulator" Component={SimulatorSection} />

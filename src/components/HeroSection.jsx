@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 
 const IslandScene = lazy(() => import('./three/IslandScene.jsx'))
-const WeatherWidget = lazy(() => import('./WeatherWidget.jsx'))
 
 function wibHour() {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())
@@ -39,7 +38,7 @@ const pins = [
   { position: [-4.05, 0.25, 3.55], title: 'Aliran air', text: 'Air yang jatuh dari tempat tinggi menyimpan energi yang bisa memutar turbin.' },
 ]
 
-export default function HeroSection() {
+export default function HeroSection({ weatherCode }) {
     const [active, setActive] = useState(null)
     const [hour, setHour] = useState(wibHour)
     const [live, setLive] = useState(true)
@@ -62,14 +61,11 @@ export default function HeroSection() {
             <a className="button button-sun" href="#energi">Jelajahi Energi</a>
             <a className="button button-hero" href="#simulator">Coba Simulator</a>
           </div>
-          <Suspense fallback={<div className="weather-card weather-loading" aria-hidden="true" />}>
-            <WeatherWidget />
-          </Suspense>
         </div>
         <div className="hero-view">
           <div className="stage" id="hero-stage" style={{ '--sky-top': skyTop, '--sky-bot': skyBottom }}>
             <Suspense fallback={<p className="stage-message">Memuat model pulau 3D...</p>}>
-              <IslandScene pins={pins} active={active} onPick={setActive} hour={hour} />
+              <IslandScene pins={pins} active={active} onPick={setActive} hour={hour} weatherCode={weatherCode} />
             </Suspense>
             {active && (
               <div className="stage-popup" role="status">

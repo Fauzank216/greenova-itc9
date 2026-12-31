@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 
 const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=-6.8805&longitude=107.5427&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FJakarta&wind_speed_unit=kmh&precipitation_unit=mm'
 const WEATHER_REFRESH_MS = 15 * 60 * 1000
-
 const weatherIcon = (...codePoints) => String.fromCodePoint(...codePoints)
 
 function describeWeather(code) {
@@ -19,10 +18,12 @@ function describeWeather(code) {
   return { icon: weatherIcon(0x1f325, 0xfe0f), text: 'Kondisi berubah-ubah' }
 }
 
-const temperature = (value) => `${Math.round(value)}\u00b0`
+const temperature = (value) => `${Math.round(value)}\u00b0C`
 
-export default function WeatherWidget() {
+export default function WeatherWidget({ onWeather }) {
   const [weather, setWeather] = useState(null)
+  const [expanded, setExpanded] = useState(false)
+  const dialogRef = useRef(null)
   const hasWeather = useRef(false)
   const [status, setStatus] = useState('loading')
   const [retry, setRetry] = useState(0)
@@ -30,7 +31,6 @@ export default function WeatherWidget() {
   useEffect(() => {
     let active = true
     let controller
-
     const load = async () => {
       controller?.abort()
       controller = new AbortController()
@@ -42,6 +42,7 @@ export default function WeatherWidget() {
         if (!payload.current) throw new Error('Current weather data is missing')
         if (!active) return
         setWeather(payload.current)
+        onWeather?.(payload.current)
         hasWeather.current = true
         setStatus('ready')
       } catch (error) {
@@ -49,7 +50,6 @@ export default function WeatherWidget() {
         setStatus(hasWeather.current ? 'stale' : 'error')
       }
     }
-
     load()
     const interval = window.setInterval(load, WEATHER_REFRESH_MS)
     return () => {
@@ -57,38 +57,50 @@ export default function WeatherWidget() {
       window.clearInterval(interval)
       controller?.abort()
     }
-  }, [retry])
+  }, [retry, onWeather])
 
   const condition = weather ? describeWeather(weather.weather_code) : null
   const updatedTime = weather?.time?.split('T')[1]?.slice(0, 5)
 
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (expanded && !dialog.open) dialog.showModal()
+    if (!expanded && dialog.open) dialog.close()
+  }, [expanded])
+
   return (
-    <aside className="weather-card" aria-label="Cuaca terkini di Cimahi">
-      <div className="weather-main">
-        <span className="weather-icon" aria-hidden="true">{condition?.icon ?? '???'}</span>
-        <div className="weather-summary">
-          <div className="weather-heading">
-            <strong>Cuaca Cimahi</strong>
-            {weather && <span className="weather-temperature">{temperature(weather.temperature_2m)}</span>}
+    <section className={`weather-card${expanded ? ' is-expanded' : ''}`} aria-label="Cuaca terkini di Cimahi">
+      <button className="weather-toggle" type="button" aria-haspopup="dialog" onClick={() => setExpanded(true)}>
+          <span className="weather-icon" aria-hidden="true">{condition?.icon ?? '\u2026'}</span>
+        <span className="weather-summary">
+          <span className="weather-heading">
+            <strong>{weather ? temperature(weather.temperature_2m) : 'Cimahi'}</strong>
+            <span>{status === 'loading' ? 'Memuat cuaca\u2026' : condition?.text ?? 'Data cuaca belum tersedia'}</span>
+          </span>
+          <span className="weather-quick-facts">Cimahi{weather ? ` | RH ${Math.round(weather.relative_humidity_2m)}% | Angin ${Math.round(weather.wind_speed_10m)} km/j` : ''}</span>
+        </span>
+        <span className="weather-detail-action">Detail <span aria-hidden="true">+</span></span>
+      </button>
+      <dialog ref={dialogRef} className="weather-dialog" aria-labelledby="weather-dialog-title" onCancel={() => setExpanded(false)} onClick={(event) => { if (event.target === event.currentTarget) setExpanded(false) }}>
+        <div className="weather-dialog-head">
+          <div>
+            <p className="weather-dialog-kicker">Cuaca Cimahi</p>
+            <h2 id="weather-dialog-title">Detail cuaca</h2>
           </div>
-          <p>{status === 'loading' ? 'Memuat kondisi cuaca...' : condition?.text ?? 'Data cuaca belum tersedia'}</p>
-          {weather && <span className="weather-feels">Terasa seperti {temperature(weather.apparent_temperature)}</span>}
+          <button className="weather-dialog-close" type="button" aria-label="Tutup detail cuaca" onClick={() => setExpanded(false)}>Tutup</button>
         </div>
-      </div>
-
-      {weather && (
-        <div className="weather-details">
-          <span><strong>{Number(weather.precipitation ?? 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })} mm</strong> hujan</span>
-          <span><strong>{Math.round(Number(weather.relative_humidity_2m ?? 0))}%</strong> kelembapan</span>
-          <span><strong>{Math.round(Number(weather.wind_speed_10m ?? 0))} km/j</strong> angin</span>
-        </div>
-      )}
-
-      <div className="weather-footer">
-        <span>{status === 'error' ? 'Gagal mengambil data cuaca.' : status === 'stale' ? 'Menampilkan data terakhir yang berhasil dimuat.' : updatedTime ? `Diperbarui ${updatedTime} WIB` : 'Data model Open-Meteo'}</span>
-        <button type="button" onClick={() => { setStatus('loading'); setRetry((value) => value + 1) }} aria-label="Perbarui cuaca Cimahi">Perbarui</button>
-      </div>
-      <a className="weather-source" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Sumber data: Open-Meteo</a>
-    </aside>
+        {weather ? <>
+          <div className="weather-dialog-condition"><span aria-hidden="true">{condition?.icon}</span><strong>{condition?.text}</strong><b>{temperature(weather.temperature_2m)}</b></div>
+          <div className="weather-dialog-details">
+            <div><span>Terasa seperti</span><strong>{temperature(weather.apparent_temperature)}</strong></div>
+            <div><span>Curah hujan</span><strong>{Number(weather.precipitation ?? 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })} mm</strong></div>
+            <div><span>Kelembapan</span><strong>{Math.round(Number(weather.relative_humidity_2m ?? 0))}%</strong></div>
+            <div><span>Kecepatan angin</span><strong>{Math.round(Number(weather.wind_speed_10m ?? 0))} km/j</strong></div>
+          </div>
+          <p className="weather-dialog-updated">Pembaruan data {updatedTime ?? '\u2014'} WIB</p>
+        </> : <p>{status === 'loading' ? 'Memuat data cuaca...' : 'Data cuaca belum dapat dimuat.'}</p>}
+      </dialog>
+    </section>
   )
 }

@@ -48,13 +48,20 @@ function SkyAsset({ file, scale = 1 }) {
   return <primitive object={model} scale={scale} dispose={null} />
 }
 
-function Clouds() {
+function Clouds({ weatherCode }) {
   const refs = useRef([])
   const layout = useMemo(() => [
     { file: 'awan-1.glb', x: -4.2, y: 4.4, z: -5.5, scale: 1.65, speed: 0.16, phase: 0 },
     { file: 'awan-2.glb', x: 0.4, y: 5.15, z: -7, scale: 1.45, speed: 0.11, phase: 2.1 },
     { file: 'awan-3.glb', x: 4.2, y: 4.45, z: -5.8, scale: 1.7, speed: 0.14, phase: 4.2 },
+    { file: 'awan-2.glb', x: -6.5, y: 3.6, z: -2.8, scale: 1.05, speed: 0.09, phase: 1.2 },
+    { file: 'awan-1.glb', x: 6.6, y: 4.2, z: -2.4, scale: 1.1, speed: 0.13, phase: 3.1 },
+    { file: 'awan-3.glb', x: -2.7, y: 6.15, z: -8.2, scale: 1.2, speed: 0.08, phase: 4.7 },
+    { file: 'awan-1.glb', x: 3.1, y: 6.05, z: -8.4, scale: 1.15, speed: 0.1, phase: 5.4 },
+    { file: 'awan-2.glb', x: 0.2, y: 3.7, z: -3.2, scale: 0.95, speed: 0.12, phase: 2.6 },
   ], [])
+  const rainy = (weatherCode >= 51 && weatherCode <= 67) || (weatherCode >= 80 && weatherCode <= 82) || (weatherCode >= 95 && weatherCode <= 99)
+  const cloudCount = rainy ? 8 : weatherCode >= 3 || weatherCode === 45 || weatherCode === 48 ? 7 : weatherCode === 2 ? 5 : weatherCode === 1 ? 3 : weatherCode === 0 ? 1 : 3
   useFrame(({ clock }) => {
     refs.current.forEach((cloud, index) => {
       if (!cloud) return
@@ -64,12 +71,54 @@ function Clouds() {
     })
   })
   return <>
-    {layout.map((item, index) => (
-      <group key={item.file} ref={(node) => { refs.current[index] = node }} position={[item.x, item.y, item.z]}>
+    {layout.slice(0, cloudCount).map((item, index) => (
+      <group key={`${item.file}-${index}`} ref={(node) => { refs.current[index] = node }} position={[item.x, item.y, item.z]}>
         <SkyAsset file={item.file} scale={item.scale} />
       </group>
     ))}
   </>
+}
+
+function WeatherRain({ weatherCode }) {
+  const drops = useMemo(() => {
+    const count = weatherCode >= 95 ? 260 : weatherCode >= 65 ? 210 : 150
+    const values = new Float32Array(count * 3)
+    for (let i = 0; i < count; i += 1) {
+      values[i * 3] = (Math.random() - 0.5) * 15
+      values[i * 3 + 1] = Math.random() * 8 + 1.5
+      values[i * 3 + 2] = Math.random() * 12 - 6
+    }
+    const streaks = new Float32Array(count * 6)
+    for (let i = 0; i < count; i += 1) {
+      const x = values[i * 3]
+      const y = values[i * 3 + 1]
+      const z = values[i * 3 + 2]
+      const offset = i * 6
+      streaks.set([x, y, z, x - 0.055, y - 0.34, z], offset)
+    }
+    return { geometry: new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(streaks, 3)), count }
+  }, [weatherCode])
+  useEffect(() => () => drops.geometry.dispose(), [drops])
+  useFrame((_, delta) => {
+    const positions = drops.geometry.attributes.position
+    const fallSpeed = weatherCode >= 65 ? 10 : weatherCode >= 63 ? 7 : 5
+    for (let i = 0; i < drops.count; i += 1) {
+      const top = i * 2
+      const bottom = top + 1
+      let y = positions.getY(top) - delta * fallSpeed
+      if (y < -0.7) {
+        y = 9 + Math.random() * 2
+        positions.setY(bottom, y - 0.34)
+      } else {
+        positions.setY(bottom, positions.getY(bottom) - delta * fallSpeed)
+      }
+      positions.setY(top, y)
+    }
+    positions.needsUpdate = true
+  })
+  return <lineSegments geometry={drops.geometry}>
+    <lineBasicMaterial color="#d7f3ff" transparent opacity={0.72} depthWrite={false} />
+  </lineSegments>
 }
 
 function TimeOfDay({ hour, directionalRef, hemisphereRef }) {
@@ -221,7 +270,7 @@ export function Model({ file, hour, ...props }) {
 
 export default function Stage3D({
   label, position, target, fov, aspect, shadow, maxYaw, float, rotate = true,
-  sunPosition = [6, 10, 7], sunIntensity = 1.95, skyIntensity = 0.4, hour, focus, children,
+  sunPosition = [6, 10, 7], sunIntensity = 1.95, skyIntensity = 0.4, hour, focus, weatherCode, children,
 }) {
   const box = useRef()
   const directionalRef = useRef()
@@ -264,7 +313,8 @@ export default function Stage3D({
           </directionalLight>
           <Suspense fallback={null}>
             {Number.isFinite(hour) && <TimeOfDay hour={hour} directionalRef={directionalRef} hemisphereRef={hemisphereRef} />}
-            <Clouds />
+            <Clouds weatherCode={weatherCode} />
+            {((weatherCode >= 51 && weatherCode <= 67) || (weatherCode >= 80 && weatherCode <= 82) || (weatherCode >= 95 && weatherCode <= 99)) && <WeatherRain weatherCode={weatherCode} />}
             <Turntable drag={drag} rotate={rotate} float={float} maxYaw={maxYaw} hour={hour}>{children}</Turntable>
           </Suspense>
         </Canvas>

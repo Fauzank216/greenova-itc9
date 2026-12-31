@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { initWaste } from '../three/feature-waste.js'
 import { initGame } from '../three/feature-game.js'
-import FoodWasteSimulator from './FoodWasteSimulator.jsx'
+import ComposterSimulator from './ComposterSimulator.jsx'
 import FloodSimulator from './FloodSimulator.jsx'
 
 export default function LingkunganSection() {
@@ -51,12 +51,12 @@ export default function LingkunganSection() {
           </div>
         </div>
 
-        <div className="block" id="kantin-tanpa-sisa">
+        <div className="block" id="komposter">
           <header className="section-head reveal">
-            <h2>Kantin tanpa sisa</h2>
-            <p>Atur jumlah porsi dan kebiasaan makan siswa. Lihat dampaknya pada sisa makanan, biaya, serta kompos.</p>
+            <h2>Komposter</h2>
+            <p>Atur campuran sampah basah dan daun kering agar menjadi kompos yang baik.</p>
           </header>
-          <FoodWasteSimulator />
+          <ComposterSimulator />
         </div>
 
         <div className="block" id="simulator-cegah-banjir">
