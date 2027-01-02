@@ -2,6 +2,7 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { createCloud } from '../../three/models.js'
 
 export const asset = (file) => import.meta.env.BASE_URL + file
 
@@ -48,7 +49,7 @@ function SkyAsset({ file, scale = 1 }) {
   return <primitive object={model} scale={scale} dispose={null} />
 }
 
-function Clouds({ weatherCode }) {
+function Clouds({ weatherCode, transitionRef }) {
   const refs = useRef([])
   const layout = useMemo(() => [
     { file: 'awan-1.glb', x: -4.2, y: 4.4, z: -5.5, scale: 1.65, speed: 0.16, phase: 0 },
@@ -63,11 +64,13 @@ function Clouds({ weatherCode }) {
   const rainy = (weatherCode >= 51 && weatherCode <= 67) || (weatherCode >= 80 && weatherCode <= 82) || (weatherCode >= 95 && weatherCode <= 99)
   const cloudCount = rainy ? 8 : weatherCode >= 3 || weatherCode === 45 || weatherCode === 48 ? 7 : weatherCode === 2 ? 5 : weatherCode === 1 ? 3 : weatherCode === 0 ? 1 : 3
   useFrame(({ clock }) => {
+    const reveal = THREE.MathUtils.clamp(transitionRef?.current ?? 1, 0, 1)
     refs.current.forEach((cloud, index) => {
       if (!cloud) return
       const item = layout[index]
       cloud.position.x = item.x + Math.sin(clock.elapsedTime * item.speed + item.phase) * 0.65
-      cloud.position.y = item.y + Math.sin(clock.elapsedTime * 0.3 + item.phase) * 0.08
+      cloud.position.y = item.y + Math.sin(clock.elapsedTime * 0.3 + item.phase) * 0.08 + (1 - reveal) * 1.1
+      cloud.scale.setScalar(reveal)
     })
   })
   return <>
@@ -77,6 +80,26 @@ function Clouds({ weatherCode }) {
       </group>
     ))}
   </>
+}
+
+function EnergyTemplateClouds() {
+  const clouds = useMemo(() => [
+    { x: -4.6, y: 3.1, z: -4, scale: 0.85 },
+    { x: 4.4, y: 3.6, z: -5, scale: 1 },
+  ].map((item) => ({ ...item, model: createCloud(1) })), [])
+
+  useFrame(({ clock }) => {
+    clouds.forEach((item, index) => {
+      item.model.position.set(
+        item.x + Math.sin(clock.elapsedTime * 0.1 + index * 2) * 0.7,
+        item.y,
+        item.z,
+      )
+      item.model.scale.setScalar(item.scale)
+    })
+  })
+
+  return clouds.map((item, index) => <primitive key={index} object={item.model} />)
 }
 
 function WeatherRain({ weatherCode }) {
@@ -164,6 +187,8 @@ function TimeOfDay({ hour, directionalRef, hemisphereRef }) {
 function CameraRig({ position, target, aspect, focus, drag, float }) {
   const { camera, size } = useThree()
   const lookTarget = useRef(new THREE.Vector3(...target))
+  const initialized = useRef(false)
+  const focusDistance = useRef(null)
   const home = useMemo(() => {
     const zoom = Math.max(1, aspect / (size.width / size.height))
     const center = new THREE.Vector3(...target)
@@ -172,21 +197,31 @@ function CameraRig({ position, target, aspect, focus, drag, float }) {
   }, [aspect, position, size, target])
 
   useLayoutEffect(() => {
+    if (initialized.current) return
     camera.position.copy(home.cameraPosition)
     lookTarget.current.copy(home.center)
     camera.lookAt(home.center)
+    initialized.current = true
   }, [camera, home])
+
+  useEffect(() => {
+    if (!focus) {
+      focusDistance.current = null
+    } else if (focusDistance.current === null) {
+      focusDistance.current = Math.min(home.cameraPosition.distanceTo(home.center) * 0.58, 11.5)
+    }
+  }, [focus, home])
 
   useFrame(({ clock }, delta) => {
     let desiredTarget = home.center
     let desiredPosition = home.cameraPosition
     if (focus) {
       desiredTarget = new THREE.Vector3(...focus)
-      const yaw = drag.current.yaw + Math.sin(clock.elapsedTime * 0.22) * 0.12
+      const yaw = drag.current.yaw
       desiredTarget.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)
       if (float) desiredTarget.y += Math.sin(clock.elapsedTime * 0.55) * 0.07
       const direction = home.cameraPosition.clone().sub(home.center).normalize()
-      desiredPosition = desiredTarget.clone().addScaledVector(direction, Math.min(home.cameraPosition.distanceTo(home.center) * 0.58, 11.5))
+      desiredPosition = desiredTarget.clone().addScaledVector(direction, focusDistance.current ?? 9)
     }
     const easing = 1 - Math.exp(-delta * 4.2)
     camera.position.lerp(desiredPosition, easing)
@@ -217,7 +252,7 @@ function Turntable({ drag, rotate, float, maxYaw = Infinity, hour, children }) {
   </group>
 }
 
-export function Model({ file, hour, ...props }) {
+export function Model({ file, hour, energyType, energyPower = 0, ...props }) {
   const { scene, animations } = useGLTF(asset(file))
   const windowMaterials = useRef([])
   const lampMaterials = useRef([])
@@ -263,14 +298,39 @@ export function Model({ file, hour, ...props }) {
   })
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!still) Object.values(actions).forEach((action) => action.play())
-  }, [actions])
+    if (still) return
+    Object.entries(actions).forEach(([name, action]) => {
+      if (energyType) {
+        const repeats = energyType === 'pltsa'
+          ? /rotor_turbin_loop|konveyor_berjalan|pembakaran|tekanan_uap|aliran_gas_tersaring|daya_loop/i.test(name)
+          : /ombak_plto|rotor_pltps_loop|arus_listrik_loop|bulan_loop|ikan_\d+_loop|camar_\d+_loop/i.test(name)
+        action.setLoop(repeats ? THREE.LoopRepeat : THREE.LoopOnce, repeats ? Infinity : 1)
+        action.clampWhenFinished = !repeats
+      }
+      action.play()
+    })
+  }, [actions, energyType])
+  useFrame(() => {
+    if (!energyType) return
+    const power = THREE.MathUtils.clamp(energyPower, 0, 1)
+    Object.entries(actions).forEach(([name, action]) => {
+      const isMainProcess = energyType === 'pltsa'
+        ? /rotor_turbin|konveyor|pembakaran|tekanan_uap|aliran_gas_tersaring|daya_loop/i.test(name)
+        : /ombak_plto|rotor_pltps|arus_listrik/i.test(name)
+      action.timeScale = energyType === 'pltsa'
+        ? 0.25 + power * 1.45
+        : isMainProcess ? 0.2 + power * 1.1 : 1
+      action.paused = energyType === 'pltsa' && isMainProcess && power < 0.01
+    })
+  })
   return <primitive object={scene} {...props} />
 }
 
 export default function Stage3D({
   label, position, target, fov, aspect, shadow, maxYaw, float, rotate = true,
-  sunPosition = [6, 10, 7], sunIntensity = 1.95, skyIntensity = 0.4, hour, focus, weatherCode, children,
+  sunPosition = [6, 10, 7], sunIntensity = 1.95, skyIntensity = 0.4, hour, focus, weatherCode,
+  interactive = false, cloudTransitionRef, cloudStyle = 'weather', toneMapping = THREE.ACESFilmicToneMapping,
+  toneMappingExposure = 0.8, children,
 }) {
   const box = useRef()
   const directionalRef = useRef()
@@ -291,7 +351,7 @@ export default function Stage3D({
   const stop = () => { drag.current.x = null }
 
   return (
-    <div ref={box} role="img" aria-label={label}
+    <div ref={box} role={interactive ? 'group' : 'img'} aria-label={label}
       style={{ position: 'absolute', inset: 0, touchAction: 'pan-y', cursor: rotate ? 'grab' : 'default' }}
       onPointerDown={(e) => { drag.current.x = e.clientX }}
       onPointerMove={(e) => {
@@ -302,7 +362,7 @@ export default function Stage3D({
       onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}>
       {mounted && (
         <Canvas shadows="percentage" dpr={[1, 2]} frameloop={visible ? 'always' : 'never'}
-          camera={{ position, fov }} gl={{ alpha: true, toneMappingExposure: 0.8 }}>
+          camera={{ position, fov }} gl={{ alpha: true, toneMapping, toneMappingExposure }}>
           <CameraRig position={position} target={target} aspect={aspect} focus={focus} drag={drag} float={float} />
           <Environment />
           {/* dikali PI agar setara dengan skala cahaya three.js lama di referensi */}
@@ -313,9 +373,11 @@ export default function Stage3D({
           </directionalLight>
           <Suspense fallback={null}>
             {Number.isFinite(hour) && <TimeOfDay hour={hour} directionalRef={directionalRef} hemisphereRef={hemisphereRef} />}
-            <Clouds weatherCode={weatherCode} />
+            {cloudStyle === 'energy-template'
+              ? <EnergyTemplateClouds />
+              : <Clouds weatherCode={weatherCode} transitionRef={cloudTransitionRef} />}
             {((weatherCode >= 51 && weatherCode <= 67) || (weatherCode >= 80 && weatherCode <= 82) || (weatherCode >= 95 && weatherCode <= 99)) && <WeatherRain weatherCode={weatherCode} />}
-            <Turntable drag={drag} rotate={rotate} float={float} maxYaw={maxYaw} hour={hour}>{children}</Turntable>
+            <Turntable drag={drag} rotate={focus ? false : rotate} float={float} maxYaw={maxYaw} hour={hour}>{children}</Turntable>
           </Suspense>
         </Canvas>
       )}

@@ -14,6 +14,146 @@ export const ARTICLES = [
     sumber: "Kementerian ESDM, data Desember 2026"
   },
   {
+    id: "banjir-dan-pencegahannya",
+    judul: "Banjir: penyebab dan cara mengurangi risikonya",
+    kategori: "Lingkungan",
+    ringkasan: "Kenali hubungan hujan, daya resap tanah, dan aliran drainase dalam terjadinya genangan.",
+    isi: [
+      "Banjir terjadi ketika air meluap atau tidak tertampung oleh sungai dan drainase. Hujan deras bisa menjadi pemicu, sementara permukaan tertutup beton, berkurangnya area resapan, dan saluran yang tersumbat dapat memperbesar limpasan.",
+      "Pepohonan dan ruang terbuka membantu air meresap ke tanah. Saluran yang bersih membantu air mengalir. Keduanya dapat mengurangi risiko genangan, tetapi tidak menjamin banjir selalu bisa dicegah karena kondisi hujan dan wilayah juga berpengaruh.",
+      "Jangan membuang sampah ke selokan, jaga daerah resapan, dan ikuti informasi peringatan dari pihak berwenang. Saat banjir terjadi, hindari arus dan instalasi listrik yang terendam."
+    ],
+    tags: ["banjir", "hujan", "resapan", "drainase", "sampah"],
+    waktuBaca: 1,
+    sumber: "Badan Nasional Penanggulangan Bencana"
+  },
+  {
+    id: "plta-tenaga-air",
+    judul: "PLTA: listrik dari tenaga air",
+    kategori: "Energi",
+    ringkasan: "Aliran sungai atau air dari waduk memutar turbin yang terhubung ke generator.",
+    isi: [
+      "Pembangkit Listrik Tenaga Air (PLTA) memanfaatkan energi gerak atau jatuhnya air. Air dialirkan melalui saluran menuju turbin; putaran turbin kemudian menggerakkan generator untuk menghasilkan listrik.",
+      "Waduk dapat menyimpan air dan membantu mengatur aliran untuk pembangkitan. PLTA aliran sungai juga dapat memanfaatkan aliran tanpa waduk besar. Besarnya produksi tetap dipengaruhi debit air dan pengelolaan sumber air.",
+      "Pembangunan PLTA perlu memperhatikan ekosistem sungai, kebutuhan air masyarakat, dan perubahan bentang alam. Jadi, manfaat listrik perlu direncanakan bersama perlindungan lingkungan."
+    ],
+    tags: ["plta", "air", "hidro", "turbin", "listrik"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM"
+  },
+  {
+    id: "pltp-panas-bumi",
+    judul: "PLTP: listrik dari panas bumi",
+    kategori: "Energi",
+    ringkasan: "Panas dan uap dari reservoir bawah tanah digunakan untuk memutar turbin.",
+    isi: [
+      "Pembangkit Listrik Tenaga Panas Bumi (PLTP) memanfaatkan panas di bawah permukaan bumi. Sumur produksi membawa uap atau fluida panas ke permukaan untuk memutar turbin dan generator.",
+      "Setelah panasnya digunakan, fluida umumnya dikelola dan dapat diinjeksi kembali ke dalam reservoir sesuai rancangan pembangkit. Pengelolaan reservoir dan pemantauan lingkungan penting agar sumber panas bumi digunakan secara bertanggung jawab.",
+      "Indonesia berada di jalur vulkanik sehingga memiliki potensi panas bumi yang besar. Namun, eksplorasi dan pembangunan membutuhkan kajian geologi, biaya awal, serta waktu yang panjang."
+    ],
+    tags: ["pltp", "panas bumi", "geotermal", "uap", "turbin"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM"
+  },
+  {
+    id: "plts-tenaga-surya",
+    judul: "PLTS: listrik dari cahaya matahari",
+    kategori: "Energi",
+    ringkasan: "Panel fotovoltaik mengubah cahaya menjadi listrik, dari atap rumah hingga permukaan waduk.",
+    isi: [
+      "Pembangkit Listrik Tenaga Surya (PLTS) memakai sel fotovoltaik pada panel. Ketika terkena cahaya, sel menghasilkan listrik arus searah yang dapat diubah inverter menjadi arus bolak-balik untuk digunakan atau disalurkan ke jaringan.",
+      "PLTS dapat dipasang di atap, lahan, maupun terapung di waduk. PLTS terapung Cirata di Jawa Barat menjadi contoh pemanfaatan permukaan waduk untuk pembangkit surya.",
+      "Produksi PLTS berubah mengikuti intensitas cahaya dan cuaca. Sistem penyimpanan atau jaringan listrik dapat membantu menyesuaikan pasokan dengan kebutuhan."
+    ],
+    tags: ["plts", "surya", "panel", "fotovoltaik", "cirata"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM, PLTS Terapung Cirata"
+  },
+  {
+    id: "pltb-tenaga-angin",
+    judul: "PLTB: listrik dari tenaga angin",
+    kategori: "Energi",
+    ringkasan: "Angin memutar bilah turbin, lalu generator mengubah putaran menjadi listrik.",
+    isi: [
+      "Pembangkit Listrik Tenaga Bayu (PLTB) menggunakan turbin angin. Angin menggerakkan bilah dan rotor, lalu putarannya diteruskan ke generator untuk menghasilkan listrik.",
+      "Kecepatan dan pola angin menentukan lokasi yang cocok. PLTB Sidrap di Sulawesi Selatan merupakan salah satu contoh pembangkit angin skala besar di Indonesia.",
+      "Karena angin berubah-ubah, pembangkit ini perlu dipadukan dengan jaringan dan sumber lain agar pasokan listrik tetap terkelola. Penempatan turbin juga perlu memperhatikan warga, burung, dan lingkungan sekitar."
+    ],
+    tags: ["pltb", "bayu", "angin", "turbin", "sidrap"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM, PLTB Sidrap"
+  },
+  {
+    id: "pltsa-tenaga-sampah",
+    judul: "PLTSa: listrik dari pengolahan sampah",
+    kategori: "Energi",
+    ringkasan: "Sampah tertentu dapat diolah menjadi panas, listrik, atau gas bahan bakar.",
+    isi: [
+      "Pembangkit Listrik Tenaga Sampah (PLTSa) mengolah sampah perkotaan melalui teknologi yang sesuai. Pada proses termal, panas dapat digunakan untuk menghasilkan uap yang memutar turbin. Gas dari timbunan sampah juga dapat ditangkap dan dimanfaatkan sebagai bahan bakar.",
+      "Sampah perlu dikelola dan dipilah dengan baik. Fasilitas wajib mengendalikan emisi dan menangani abu maupun residu proses secara aman.",
+      "PLTSa bukan alasan untuk terus menghasilkan sampah. Mengurangi dan menggunakan kembali barang tetap lebih baik; pembangkit hanya menangani bagian yang tidak dapat dicegah atau dimanfaatkan dengan cara lain."
+    ],
+    tags: ["pltsa", "sampah", "metana", "listrik", "pengolahan"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM"
+  },
+  {
+    id: "pltbm-biomassa",
+    judul: "PLTBm: listrik dari biomassa",
+    kategori: "Energi",
+    ringkasan: "Bahan organik seperti residu pertanian dapat dimanfaatkan sebagai sumber energi.",
+    isi: [
+      "Pembangkit Listrik Tenaga Biomassa (PLTBm) memanfaatkan bahan organik sebagai bahan bakar. Contohnya dapat berupa residu pertanian atau kehutanan yang layak dan dikelola secara berkelanjutan.",
+      "Biomassa dapat dibakar untuk menghasilkan panas dan uap yang memutar turbin. Teknologi lain dapat mengubah bahan organik menjadi bahan bakar terlebih dahulu.",
+      "Pasokan bahan baku harus direncanakan agar tidak mendorong penebangan atau bersaing dengan kebutuhan pangan. Pemanfaatan residu juga perlu memperhitungkan transportasi dan emisi proses."
+    ],
+    tags: ["pltbm", "biomassa", "organik", "residu", "listrik"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM"
+  },
+  {
+    id: "pltbg-biogas",
+    judul: "PLTBg: listrik dari biogas",
+    kategori: "Energi",
+    ringkasan: "Penguraian bahan organik tanpa oksigen menghasilkan biogas yang dapat menggerakkan generator.",
+    isi: [
+      "Pembangkit Listrik Tenaga Biogas (PLTBg) memakai gas yang terbentuk ketika mikroorganisme menguraikan bahan organik tanpa oksigen. Bahan bakunya dapat berupa limbah cair dan sisa organik, termasuk POME atau limbah cair pengolahan kelapa sawit.",
+      "Biogas yang sudah dikondisikan dapat digunakan pada mesin atau turbin yang terhubung ke generator. Penangkapan gas juga membantu mengendalikan pelepasan metana dari limbah.",
+      "Sisa proses tetap perlu dikelola dengan benar. Pengolahan limbah harus mengendalikan bau, kebocoran gas, dan mutu air buangan."
+    ],
+    tags: ["pltbg", "biogas", "pome", "metana", "limbah organik"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM"
+  },
+  {
+    id: "plto-tenaga-ombak",
+    judul: "PLTO: listrik dari tenaga ombak",
+    kategori: "Energi",
+    ringkasan: "Gerak naik-turun gelombang laut dapat diubah menjadi gerak mekanis dan listrik.",
+    isi: [
+      "Pembangkit Listrik Tenaga Ombak (PLTO) menangkap energi dari gerakan gelombang laut. Perangkat di laut dapat bergerak naik-turun atau mengalirkan udara dan fluida untuk menggerakkan generator.",
+      "Teknologi ombak masih menghadapi tantangan seperti korosi air laut, badai, perawatan, dan penyaluran kabel ke darat. Karena itu, penerapannya belum seluas pembangkit surya atau air.",
+      "Wilayah pesisir Indonesia memiliki sumber gelombang yang beragam. Pengembangan perlu menguji potensi lokasi sekaligus menjaga keselamatan pelayaran dan ekosistem laut."
+    ],
+    tags: ["plto", "ombak", "gelombang", "laut", "energi laut"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM"
+  },
+  {
+    id: "pltps-pasang-surut",
+    judul: "PLTPS: listrik dari pasang surut",
+    kategori: "Energi",
+    ringkasan: "Perubahan muka air atau arus pasang surut laut dapat dimanfaatkan untuk memutar turbin.",
+    isi: [
+      "Pembangkit Listrik Tenaga Pasang Surut (PLTPS) memanfaatkan gerakan air laut yang dipengaruhi pasang dan surut. Turbin dapat ditempatkan pada aliran yang bergerak atau pada sistem yang memanfaatkan perbedaan tinggi muka air.",
+      "Jadwal pasang surut dapat diperkirakan, tetapi lokasi yang cocok harus memiliki kondisi arus dan perbedaan muka air yang memadai. Pembangunan juga harus mengkaji ekosistem pesisir, sedimentasi, dan jalur pelayaran.",
+      "Teknologi ini masih terbatas dibandingkan sumber energi lain dan memerlukan rancangan khusus untuk lokasi. Pasang surut berbeda dari ombak: sumber utamanya adalah gerak periodik air laut akibat pengaruh gravitasi."
+    ],
+    tags: ["pltps", "pasang surut", "laut", "turbin", "energi laut"],
+    waktuBaca: 1,
+    sumber: "Kementerian ESDM"
+  },
+  {
     id: "panel-surya-atap",
     judul: "Cara kerja panel surya di atap",
     kategori: "Energi",

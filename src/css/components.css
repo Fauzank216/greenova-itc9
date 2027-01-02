@@ -332,6 +332,15 @@
   transform: scale(1.16);
 }
 
+.stage-pin:focus-visible::before {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+.stage-pin.is-selected::before {
+  background-color: #b07f00;
+}
+
 .stage-pin.is-open::before {
   background-color: #b07f00;
   transform: rotate(45deg) scale(1.1);
@@ -1086,6 +1095,10 @@
   margin-top: 4px;
 }
 
+.energy-pin-popup {
+  z-index: 80;
+}
+
 .energy-detail {
   display: grid;
   gap: 48px;
@@ -1445,6 +1458,27 @@ details[open] .guide-body {
   pointer-events: none;
 }
 
+.game-panel {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 4;
+  min-height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.game-hint {
+  width: fit-content;
+  max-width: min(480px, 100%);
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--card);
+  box-shadow: 0 6px 20px rgba(12, 40, 33, 0.12);
+}
+
 .game-status {
   display: flex;
   justify-content: space-between;
@@ -1525,20 +1559,21 @@ details[open] .guide-body {
   background: var(--kind);
 }
 
-.game-panel {
-  min-height: 128px;
-  margin-top: 16px;
-}
-
 .feedback {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
-  padding: 24px;
+  gap: 20px;
+  padding: 18px 20px;
   border-radius: var(--radius-m);
   background: var(--good-bg);
   animation: rise-in 420ms var(--ease);
+  box-shadow: 0 8px 24px rgba(12, 40, 33, 0.16);
+  pointer-events: auto;
+}
+
+.feedback[hidden] {
+  display: none;
 }
 
 .feedback[data-result="salah"] {
@@ -1556,7 +1591,7 @@ details[open] .guide-body {
 }
 
 .feedback p {
-  max-width: 640px;
+  max-width: 720px;
 }
 
 .feedback .button {
@@ -1706,6 +1741,10 @@ details[open] .guide-body {
   width: 100%;
 }
 
+.result .button + .button {
+  margin-top: 8px;
+}
+
 @media (max-width: 860px) {
   .game-stage {
     height: 440px;
@@ -1717,8 +1756,12 @@ details[open] .guide-body {
 
   .feedback {
     display: grid;
-    gap: 16px;
-    padding: 20px;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .feedback .button {
+    justify-self: end;
   }
 
   .dialog {
@@ -1878,88 +1921,7 @@ details[open] .guide-body {
   margin: 0;
 }
 
-.compost-simulator {
-  display: grid;
-  gap: 24px;
-}
-
-.compost-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
-  gap: 28px;
-  align-items: stretch;
-}
-
-.compost-stage {
-  height: 500px;
-}
-
-.compost-controls-panel {
-  display: grid;
-  align-content: center;
-  padding: 12px 4px;
-}
-
-.compost-controls {
-  display: grid;
-  gap: 24px;
-}
-
-.compost-control {
-  display: grid;
-  gap: 10px;
-}
-
-.compost-control-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14px;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.compost-control-head output {
-  color: var(--leaf);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.compost-result {
-  padding: 20px 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: var(--card);
-  color: var(--mut);
-  font-size: 1.05rem;
-  line-height: 1.55;
-}
-
-.compost-result strong {
-  color: var(--ink);
-  font-family: var(--font-head);
-  font-size: 1.2rem;
-}
-
-.compost-result.is-balanced {
-  background: var(--card);
-}
-
 @media (max-width: 860px) {
-  .compost-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-
-  .compost-stage {
-    height: min(90vw, 500px);
-    min-height: 350px;
-  }
-
-  .compost-controls-panel {
-    padding: 12px 0;
-  }
-
   .food-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1975,10 +1937,6 @@ details[open] .guide-body {
 }
 
 @media (max-width: 480px) {
-  .compost-result {
-    padding: 18px;
-  }
-
   .food-controls-panel {
     padding: 20px 16px;
   }
@@ -2483,6 +2441,16 @@ details[open] .guide-body {
   margin-block: 20px 8px;
 }
 
+.article-more {
+  display: flex;
+  width: fit-content;
+  margin: 24px auto 0;
+}
+
+.article-more[hidden] {
+  display: none;
+}
+
 .article-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2616,6 +2584,10 @@ mark {
 
 .reader>.button {
   width: 100%;
+}
+
+.reader>.button+.button {
+  margin-top: 8px;
 }
 
 .reader-content.is-changing,

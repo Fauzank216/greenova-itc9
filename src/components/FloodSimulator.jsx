@@ -9,7 +9,7 @@ function FloodControl({ id, label, value, max, unit, onChange }) {
       <span className="flood-control-head"><span>{label}</span><output>{value}{unit ? ` ${unit}` : ''}</output></span>
       <input className="range flood-range" id={id} type="range" min="0" max={max} step="1" value={value}
         style={{ '--fill': `${(value / max) * 100}%` }} onChange={(event) => onChange(Number(event.target.value))} />
-      <small>Skala 0?{max}</small>
+      <small>Skala 0-{max}</small>
     </label>
   )
 }
@@ -18,13 +18,19 @@ export default function FloodSimulator() {
   const [rain, setRain] = useState(2)
   const [trees, setTrees] = useState(3)
   const [trash, setTrash] = useState(5)
-  const risk = Math.round(clamp(rain * 8 + trash * 5 - trees * 4, 0, 100))
+  const fullTreeCoverage = trees === 10
+  const risk = Math.round(fullTreeCoverage
+    ? clamp(rain * trash, 0, 100)
+    : clamp(rain * 8 + trash * 5 - trees * 4, 0, 100))
   const level = risk < 34 ? 'Rendah' : risk < 67 ? 'Sedang' : 'Tinggi'
   const status = level.toLowerCase()
 
   let explanation = 'Pohon membantu resapan dan selokan bersih melancarkan aliran.'
-  if (level === 'Sedang') explanation = 'Risiko meningkat. Tambah pohon dan kurangi sampah di selokan agar air lebih mudah meresap dan mengalir.'
-  if (level === 'Tinggi') explanation = 'Risiko genangan tinggi. Hujan, berkurangnya area resapan, dan selokan tersumbat dapat memperparah limpasan.'
+  if (fullTreeCoverage && trash === 0) explanation = 'Resapan sangat baik dan selokan bersih, sehingga air terserap dan genangan tidak terbentuk.'
+  else if (fullTreeCoverage) explanation = 'Resapan pohon sudah maksimal, tetapi sampah menghambat aliran selokan. Saat hujan turun, sumbatan ini meningkatkan genangan.'
+  else if (trash >= 7) explanation = 'Sampah menumpuk dan menghambat aliran selokan. Bersihkan selokan agar genangan berkurang.'
+  else if (level === 'Sedang') explanation = 'Risiko meningkat. Tambah pohon dan kurangi sampah di selokan agar air lebih mudah meresap dan mengalir.'
+  else if (level === 'Tinggi') explanation = 'Risiko genangan tinggi. Hujan, berkurangnya area resapan, dan selokan tersumbat dapat memperparah limpasan.'
 
   return (
     <div className="flood-simulator">
@@ -43,7 +49,7 @@ export default function FloodSimulator() {
       <div className={`flood-result risk-${status}`} aria-live="polite">
         <div className="flood-result-copy">
           <p><strong>Risiko genangan: {level.toLowerCase()}.</strong> {explanation}</p>
-          <small>Indeks ilustratif: 8 × hujan + 5 × sampah − 4 × pohon, dibatasi 0–100. Bukan perhitungan hidrologi.</small>
+          <small>{fullTreeCoverage ? 'Dengan 10 pohon, indeks = curah hujan × sampah; selokan tersumbat tetap dapat memicu genangan. ' : 'Indeks = 8 × hujan + 5 × sampah − 4 × pohon. '}Nilai dibatasi 0–100 dan bukan perhitungan hidrologi.</small>
         </div>
         <div className="flood-risk-meter" aria-label={`Indeks ilustratif ${risk} dari 100`}>
           <span>Indeks ilustratif</span>

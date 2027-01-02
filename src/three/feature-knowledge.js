@@ -6,6 +6,8 @@ const filter = { text: "", category: "Semua" };
 let results = ARTICLES;
 let opened = null;
 let initialized = false;
+let showAllArticles = false;
+const INITIAL_ARTICLE_COUNT = 6;
 
 const normalize = (text) => text.toLowerCase().trim();
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -26,7 +28,12 @@ function renderList() {
   results = ARTICLES.filter(matches);
   find("#article-count").textContent = results.length === ARTICLES.length ? `${results.length} artikel` : `${results.length} dari ${ARTICLES.length} artikel`;
   find("#article-empty").hidden = results.length > 0;
-  find("#article-list").innerHTML = results.map(({ id, judul, kategori, ringkasan, waktuBaca }) => `
+  const isFiltered = Boolean(filter.text || filter.category !== "Semua");
+  const visibleResults = isFiltered || showAllArticles ? results : results.slice(0, INITIAL_ARTICLE_COUNT);
+  const moreButton = find("#article-more");
+  moreButton.hidden = isFiltered || results.length <= INITIAL_ARTICLE_COUNT;
+  moreButton.textContent = showAllArticles ? "Lihat lebih sedikit" : "Lihat selengkapnya";
+  find("#article-list").innerHTML = visibleResults.map(({ id, judul, kategori, ringkasan, waktuBaca }) => `
     <li>
       <button class="article-row" type="button" data-id="${id}" aria-haspopup="dialog">
         <span class="article-meta">${kategori}, ${waktuBaca} menit baca</span>
@@ -46,6 +53,7 @@ function setSearch(text) {
 
 function resetSearch() {
   filter.category = "Semua";
+  showAllArticles = false;
   setSearch("");
   find("#article-search").focus();
 }
@@ -88,6 +96,10 @@ export function initKnowledge() {
   find("#article-list").addEventListener("click", (event) => {
     const row = event.target.closest(".article-row");
     if (row) openArticle(row.dataset.id);
+  });
+  find("#article-more").addEventListener("click", () => {
+    showAllArticles = !showAllArticles;
+    renderList();
   });
   find("#article-reset").addEventListener("click", resetSearch);
   find("#reader-tags").addEventListener("click", (event) => {

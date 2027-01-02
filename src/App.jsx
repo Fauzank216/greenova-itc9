@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Navbar from './components/Navbar.jsx'
 import HeroSection from './components/HeroSection.jsx'
 import './App.css'
@@ -9,11 +9,45 @@ const LingkunganSection = lazy(() => import('./components/LingkunganSection.jsx'
 const SimulatorSection = lazy(() => import('./components/SimulatorSection.jsx'))
 const PengetahuanSection = lazy(() => import('./components/PengetahuanSection.jsx'))
 
-function DeferredSection({ id, Component }) {
+function cancelOngoingScroll() {
+  const rootStyle = document.documentElement.style
+  const previousBehavior = rootStyle.scrollBehavior
+  rootStyle.scrollBehavior = 'auto'
+  window.scrollTo(window.scrollX, window.scrollY)
+  rootStyle.scrollBehavior = previousBehavior
+}
+
+function scrollAfterLayoutSettles(id, isCurrentNavigation) {
+  let lastTop = null
+  let stableFrames = 0
+  const checkLayout = () => {
+    if (!isCurrentNavigation()) return
+    const target = document.getElementById(id)
+    if (!target) {
+      requestAnimationFrame(checkLayout)
+      return
+    }
+    const top = target.getBoundingClientRect().top
+    stableFrames = lastTop !== null && Math.abs(top - lastTop) < 0.5 ? stableFrames + 1 : 0
+    if (stableFrames >= 4) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+    lastTop = top
+    requestAnimationFrame(checkLayout)
+  }
+  requestAnimationFrame(checkLayout)
+}
+
+function DeferredSection({ id, Component, forceLoad = false }) {
   const anchorRef = useRef(null)
-  const [shouldLoad, setShouldLoad] = useState(false)
+  const [shouldLoad, setShouldLoad] = useState(forceLoad)
 
   useEffect(() => {
+    if (forceLoad) {
+      setShouldLoad(true)
+      return undefined
+    }
     const anchor = anchorRef.current
     if (!anchor) return undefined
     if (!('IntersectionObserver' in window)) {
@@ -28,7 +62,7 @@ function DeferredSection({ id, Component }) {
     }, { rootMargin: '800px 0px' })
     observer.observe(anchor)
     return () => observer.disconnect()
-  }, [])
+  }, [forceLoad])
 
   return (
     <div className="deferred-section" id={id} data-nav ref={anchorRef} aria-busy={!shouldLoad}>
@@ -104,19 +138,40 @@ function useScrollAnimations() {
 function App() {
   useScrollAnimations()
   const [weather, setWeather] = useState(null)
+  const [loadedThrough, setLoadedThrough] = useState(-1)
+  const navigationToken = useRef(0)
+  const navigateToSection = useCallback((id) => {
+    const sectionLoaders = {
+      energi: () => import('./components/EnergiSection.jsx'),
+      lingkungan: () => import('./components/LingkunganSection.jsx'),
+      simulator: () => import('./components/SimulatorSection.jsx'),
+      pengetahuan: () => import('./components/PengetahuanSection.jsx'),
+    }
+    const ids = Object.keys(sectionLoaders)
+    const destinationIndex = ids.indexOf(id)
+    if (destinationIndex < 0) return
 
+    cancelOngoingScroll()
+    const token = ++navigationToken.current
+    setLoadedThrough((current) => Math.max(current, destinationIndex))
+    Promise.allSettled(ids.slice(0, destinationIndex + 1).map((sectionId) => sectionLoaders[sectionId]())).then(() => {
+      if (token !== navigationToken.current) return
+      if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`)
+      scrollAfterLayoutSettles(id, () => token === navigationToken.current)
+    })
+  }, [])
   return (
     <>
-      <Navbar />
+      <Navbar onNavigate={navigateToSection} />
       <Suspense fallback={<div className="live-info-loading" aria-hidden="true" />}>
         <LiveInfoBar onWeather={setWeather} />
       </Suspense>
       <main id="utama">
         <HeroSection weatherCode={weather?.weather_code} />
-        <DeferredSection id="energi" Component={EnergiSection} />
-        <DeferredSection id="lingkungan" Component={LingkunganSection} />
-        <DeferredSection id="simulator" Component={SimulatorSection} />
-        <DeferredSection id="pengetahuan" Component={PengetahuanSection} />
+        <DeferredSection id="energi" Component={EnergiSection} forceLoad={loadedThrough >= 0} />
+        <DeferredSection id="lingkungan" Component={LingkunganSection} forceLoad={loadedThrough >= 1} />
+        <DeferredSection id="simulator" Component={SimulatorSection} forceLoad={loadedThrough >= 2} />
+        <DeferredSection id="pengetahuan" Component={PengetahuanSection} forceLoad={loadedThrough >= 3} />
       </main>
     </>
   )

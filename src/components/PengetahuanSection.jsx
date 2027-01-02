@@ -24,6 +24,7 @@ export default function PengetahuanSection() {
         </div>
         <p className="note article-count" id="article-count" aria-live="polite" />
         <ul className="article-list" id="article-list" />
+        <button className="button button-line article-more" id="article-more" type="button" hidden>Lihat selengkapnya</button>
         <div className="empty" id="article-empty" hidden>
           <h3>Belum ada artikel yang cocok</h3>
           <p>Coba kata lain yang lebih umum, misalnya listrik atau sampah.</p>

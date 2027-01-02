@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { initWaste } from '../three/feature-waste.js'
 import { initGame } from '../three/feature-game.js'
-import ComposterSimulator from './ComposterSimulator.jsx'
 import FloodSimulator from './FloodSimulator.jsx'
 
 export default function LingkunganSection() {
@@ -35,28 +34,19 @@ export default function LingkunganSection() {
               <span className="meter"><span id="game-bar" /></span>
               <p className="game-item">Buang <strong id="game-item" /> ke mana?</p>
             </div>
+            <div className="game-panel" aria-live="polite">
+              <p className="note game-hint" id="game-hint">Pilih satu kategori. Penjelasannya muncul setelah kamu menjawab.</p>
+              <div className="feedback" id="game-feedback" hidden>
+                <div>
+                  <h3 id="game-feedback-title" />
+                  <p id="game-feedback-text" />
+                </div>
+                <button className="button" id="game-next" type="button">Soal berikutnya</button>
+              </div>
+            </div>
           </div>
 
           <div className="game-choices" id="game-choices" role="group" aria-label="Pilih kategori sampah" />
-
-          <div className="game-panel" aria-live="polite">
-            <p className="note" id="game-hint">Pilih satu kategori. Penjelasannya muncul setelah kamu menjawab.</p>
-            <div className="feedback" id="game-feedback" hidden>
-              <div>
-                <h3 id="game-feedback-title" />
-                <p id="game-feedback-text" />
-              </div>
-              <button className="button" id="game-next" type="button">Soal berikutnya</button>
-            </div>
-          </div>
-        </div>
-
-        <div className="block" id="komposter">
-          <header className="section-head reveal">
-            <h2>Komposter</h2>
-            <p>Atur campuran sampah basah dan daun kering agar menjadi kompos yang baik.</p>
-          </header>
-          <ComposterSimulator />
         </div>
 
         <div className="block" id="simulator-cegah-banjir">

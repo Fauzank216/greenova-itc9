@@ -167,5 +167,77 @@ export const ENERGIES = [
     skala: "Menengah sampai besar",
     biayaAwal: "Sangat tinggi di tahap pengeboran",
     tantanganUtama: "Biaya dan risiko pengeboran"
+  },
+  {
+    id: "pltsa",
+    nama: "Sampah",
+    tagline: "Sampah residu menjadi panas untuk menghasilkan uap, memutar turbin, lalu membangkitkan listrik dengan emisi yang disaring.",
+    kontrol: {
+      label: "Pasokan sampah",
+      satuan: "ton/jam",
+      min: 0,
+      max: 100,
+      langkah: 1,
+      awal: 65,
+      hitung: (nilai) => nilai / 100,
+      catatan: (nilai) => {
+        if (nilai < 1) return "Belum ada pasokan. Konveyor, proses pembakaran, dan turbin berhenti.";
+        if (nilai < 35) return "Pasokan rendah. Sampah perlu dipilah dan dikondisikan agar pembakaran stabil.";
+        if (nilai < 80) return "Pasokan cukup. Panas menghasilkan uap untuk memutar turbin, sementara gas buang melewati penyaring.";
+        return "Pasokan tinggi. Sistem bekerja kuat; pemilahan dan penyaring emisi tetap penting.";
+      }
+    },
+    alurKerja: [
+      { anchor: "Langkah_01", focus: [-2.4, 1.08, 0.48], judul: "Sampah diangkut dan dipilah", teks: "Sampah diangkut truk lalu dipilah." },
+      { anchor: "Langkah_02", focus: [-1.36, 1.08, 0.56], judul: "Konveyor membawa sampah", teks: "Ban berjalan membawa sampah ke tungku." },
+      { anchor: "Langkah_03", focus: [-0.24, 2.28, 0.4], judul: "Panas menghasilkan uap", teks: "Sampah dibakar terkendali, panasnya mendidihkan air di ketel menjadi uap." },
+      { anchor: "Langkah_04", focus: [1.2, 1.84, 0.32], judul: "Uap memutar turbin", teks: "Uap memutar turbin (biru) yang menggerakkan generator (kuning)." },
+      { anchor: "Langkah_05", focus: [-1.2536, 1.9104, -1.104], judul: "Gas buang disaring", teks: "Gas buang disaring (kotak hijau) sebelum keluar lewat cerobong." },
+      { anchor: "Langkah_06", focus: [2.08, 1.72, 0.72], judul: "Listrik disalurkan", teks: "Listrik dialirkan lewat tiang ke rumah." }
+    ],
+    kelebihan: ["Mengurangi volume sampah yang berakhir di TPA", "Dapat menghasilkan listrik secara terjadwal", "Membantu mengelola sampah residu perkotaan"],
+    tantangan: ["Sampah harus dipilah dan pasokannya terjaga", "Pengendalian emisi dan pengelolaan abu wajib dilakukan", "Fasilitas dan operasinya membutuhkan biaya serta pengawasan tinggi"],
+    faktaMenarik: "PLTSa bukan pengganti kebiasaan mengurangi dan memilah sampah; bahan yang bisa dipakai ulang atau didaur ulang sebaiknya dipisahkan lebih dulu.",
+    contohIndonesia: "PLTSa Benowo di Surabaya memanfaatkan sampah kota untuk menghasilkan listrik melalui pengolahan gas dan sampah.",
+    ketersediaan: "Bergantung pada pasokan sampah residu",
+    skala: "Fasilitas perkotaan",
+    biayaAwal: "Tinggi",
+    tantanganUtama: "Pemilahan dan pengendalian emisi"
+  },
+  {
+    id: "laut",
+    nama: "Ombak & Pasang Surut",
+    tagline: "Gerak ombak menggerakkan pelampung PLTO, sementara arus pasang surut memutar rotor PLTPS untuk menghasilkan listrik.",
+    kontrol: {
+      label: "Kekuatan ombak dan arus",
+      satuan: "skala",
+      min: 0,
+      max: 10,
+      langkah: 1,
+      awal: 6,
+      hitung: (nilai) => nilai / 10,
+      catatan: (nilai) => {
+        if (nilai < 1) return "Ombak dan arus sangat lemah. Pelampung serta rotor menghasilkan daya sangat kecil.";
+        if (nilai < 4) return "Gerak laut rendah. Pelampung bergerak pelan dan aliran listrik berkurang.";
+        if (nilai < 8) return "Ombak menggerakkan pelampung PLTO dan arus pasang surut memutar rotor PLTPS.";
+        return "Gerak laut kuat. Generator bekerja lebih cepat; perangkat perlu dirancang untuk kondisi laut ekstrem.";
+      }
+    },
+    alurKerja: [
+      { anchor: "Langkah_01", focus: [-2.32, 1.778, 0.48], judul: "Ombak menggerakkan pelampung", teks: "PLTO: ombak mendorong pelampung kuning naik turun." },
+      { anchor: "Langkah_02", focus: [-1.28, 0.4, 1.2], judul: "Gerak pelampung memutar generator", teks: "PLTO: gerak batang di bawah pelampung diubah generator menjadi listrik." },
+      { anchor: "Langkah_03", focus: [0.4336, 1.1712, 1.4904], judul: "Arus laut memutar rotor", teks: "PLTPS: arus pasang surut memutar baling-baling di bawah air." },
+      { anchor: "Langkah_04", focus: [-2, 2.2576, -0.8], judul: "Bulan memengaruhi pasang surut", teks: "Gravitasi Bulan menjadi penggerak utama pasang surut." },
+      { anchor: "Langkah_05", focus: [1.2472, 0.3336, 1.2312], judul: "Kabel membawa listrik ke darat", teks: "Kabel bawah laut membawa listrik ke darat." },
+      { anchor: "Langkah_06", focus: [2.2728, 2.3928, 1.1624], judul: "Gardu menyalurkan daya", teks: "Gardu mengatur tegangan lalu menyalurkan listrik ke rumah." }
+    ],
+    kelebihan: ["Memanfaatkan sumber gerak laut yang dapat diperkirakan", "Bisa melengkapi sumber energi terbarukan lain di wilayah pesisir", "Tidak memerlukan bahan bakar saat beroperasi"],
+    tantangan: ["Peralatan menghadapi korosi dan cuaca laut", "Lokasi harus memiliki gelombang atau arus yang sesuai", "Teknologi masih berkembang dan perlu memperhatikan ekosistem laut"],
+    faktaMenarik: "Ombak dan pasang surut sama-sama berasal dari gerak laut, tetapi perangkat yang menangkap energinya berbeda.",
+    contohIndonesia: "Indonesia memiliki garis pantai panjang dan potensi energi laut, tetapi PLTO dan PLTPS masih terbatas serta terus dikembangkan.",
+    ketersediaan: "Bergantung pada ombak dan pasang surut lokal",
+    skala: "Pesisir sampai proyek percontohan",
+    biayaAwal: "Tinggi pada tahap pengembangan",
+    tantanganUtama: "Kondisi laut dan ketahanan perangkat"
   }
 ];

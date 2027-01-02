@@ -5,6 +5,7 @@ import { formatNumber, setRangeFill } from "./ui.js";
 
 const find = (selector) => document.querySelector(selector);
 const state = { level: 0, power: 0 };
+const proceduralIds = new Set(["surya", "angin", "hidro", "biomassa", "geotermal"]);
 let active = ENERGIES[0];
 let scene = null;
 let initialized = false;
@@ -44,6 +45,9 @@ function renderControl() {
   find("#energy-meter").style.transform = `scaleX(${state.power})`;
   find("#energy-note").textContent = kontrol.catatan(value);
   setRangeFill(slider);
+  document.dispatchEvent(new CustomEvent("energycontrol", {
+    detail: { source: active.id, power: state.power }
+  }));
 }
 
 function selectEnergy(id) {
@@ -61,7 +65,7 @@ function selectEnergy(id) {
 
   renderControl();
   renderDetail();
-  if (scene) scene.show(id);
+  if (scene && proceduralIds.has(id)) scene.show(id);
 }
 
 export function initEnergy() {
@@ -84,8 +88,8 @@ export function initEnergy() {
   document.addEventListener("pilihenergi", (event) => selectEnergy(event.detail.id));
 
   selectEnergy(active.id);
-  mountWhenNear(find("#energy-stage"), async (container) => {
+  mountWhenNear(find("#energy-procedural-stage"), async (container) => {
     scene = await createEnergyScene(container, () => state);
-    scene.show(active.id);
+    if (proceduralIds.has(active.id)) scene.show(active.id);
   });
 }

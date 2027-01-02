@@ -11,7 +11,14 @@ function currentWibTheme() {
   return hour >= 18 || hour < 6 ? 'dark' : 'light'
 }
 
-export default function Navbar() {
+export default function Navbar({ onNavigate }) {
+  const onLinkClick = (event) => {
+    const link = event.target.closest('a')
+    if (!link || !onNavigate || !['energi', 'lingkungan', 'simulator', 'pengetahuan'].includes(link.hash.slice(1))) return
+    event.preventDefault()
+    onNavigate(link.hash.slice(1))
+  }
+
   useEffect(() => {
     const root = document.documentElement
     const navbar = document.querySelector('.navbar')
@@ -44,7 +51,8 @@ export default function Navbar() {
 
     const onMenuClick = () => setMenu(!menu.classList.contains('is-open'))
     const onNavClick = (event) => {
-      if (event.target.closest('a')) setMenu(false)
+      const link = event.target.closest('a')
+      if (link) setMenu(false)
     }
     const onKeyDown = (event) => {
       if (event.key === 'Escape') setMenu(false)
@@ -100,7 +108,7 @@ export default function Navbar() {
           <img src={logoEco} alt="" aria-hidden="true" />
           GREENOVA
         </a>
-        <div className="nav-links" id="menu-utama">
+        <div className="nav-links" id="menu-utama" onClick={onLinkClick}>
           <a href="#energi">Energi</a>
           <a href="#lingkungan">Lingkungan</a>
           <a href="#simulator">Simulator</a>
